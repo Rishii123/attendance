@@ -10,7 +10,7 @@ const subjectSchema = new mongoose.Schema({
         required: true,
     },
     sessions: {
-        type: String,
+        type: Number,
         required: true,
     },
     sclassName: {

@@ -1,31 +1,28 @@
-const express = require("express")
-const cors = require("cors")
-const mongoose = require("mongoose")
-const dotenv = require("dotenv")
-// const bodyParser = require("body-parser")
-const app = express()
-const Routes = require("./routes/route.js")
+const express = require("express");
+const mongoose = require("mongoose");
+const dotenv = require("dotenv");
+const cors = require("cors");
 
-const PORT = process.env.PORT || 5000
+const attendanceRoutes = require("./routes/attendanceRoutes.js");
+const mainRoutes = require("./routes/route.js");
 
 dotenv.config();
 
-// app.use(bodyParser.json({ limit: '10mb', extended: true }))
-// app.use(bodyParser.urlencoded({ limit: '10mb', extended: true }))
+const app = express();
+app.use(cors());
+app.use(express.json());
 
-app.use(express.json({ limit: '10mb' }))
-app.use(cors())
+// routes
+app.use("/api/attendance", attendanceRoutes);
+app.use("/api", mainRoutes);
 
+// connect DB
 mongoose
-    .connect(process.env.MONGO_URL, {
-        useNewUrlParser: true,
-        useUnifiedTopology: true
-    })
-    .then(console.log("Connected to MongoDB"))
-    .catch((err) => console.log("NOT CONNECTED TO NETWORK", err))
-
-app.use('/', Routes);
-
-app.listen(PORT, () => {
-    console.log(`Server started at port no. ${PORT}`)
-})
+  .connect(process.env.MONGO_URL, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then(() => {
+    console.log("MongoDB connected");
+    app.listen(process.env.PORT || 5000, () => {
+      console.log(`Server running on port ${process.env.PORT || 5000}`);
+    });
+  })
+  .catch((err) => console.error(err));
